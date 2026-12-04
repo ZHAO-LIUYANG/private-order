@@ -1,6 +1,9 @@
 # 本地云环境配置，含 endpoint 与 publishableKey
 config.js
 
+# 依赖（含自检用的嵌入式 Postgres 二进制）
+node_modules/
+
 # WorkBuddy 本地运行产物
 .workbuddy/
 *.genie

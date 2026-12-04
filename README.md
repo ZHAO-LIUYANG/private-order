@@ -47,7 +47,20 @@ cp config.example.js config.js
 
 在云服务的数据库里执行 `schema.sql`。它会建 4 张表、6 个函数、1 个触发器、所有 RLS 策略和权限设置。脚本可重复执行。
 
-### 4. 本地预览
+### 4. 自检（建议先跑这一步）
+
+不确定 `schema.sql` 能不能在你的环境跑通，先本地验证：
+
+```bash
+npm install
+npm test
+```
+
+脚本会拉起一个临时 PostgreSQL（嵌入式，无需本机装 psql 或 docker），把 `schema.sql` 连跑两遍验证幂等，再用四个身份（超级用户 / anon / 用户 A / 用户 B）跑 47 项断言：RLS 隔离、菜单归属、订单状态机全分支、婉拒与撤销时限、邀请码过期与重发、越权改单。全过时退出码 0，跑完自动销毁临时库。
+
+`npm run test:verbose` 可以看 initdb 与 postgres 的原始日志。
+
+### 5. 本地预览
 
 ```bash
 python -m http.server 4173
@@ -55,7 +68,7 @@ python -m http.server 4173
 
 打开 `http://127.0.0.1:4173`。
 
-### 5. 发布
+### 6. 发布
 
 发布后拿到正式域名。**注意：后端按 Origin 校验**，换了域名必须重新绑定云环境，否则登录会失败。
 
@@ -67,6 +80,7 @@ styles.css            全部样式（暖橘 / 奶油 / 橄榄配色）
 app.js                全部交互逻辑，单文件 IIFE
 config.example.js     云环境配置模板
 schema.sql            数据库结构、函数与权限
+scripts/              schema.sql 的本地端到端自检
 manifest.webmanifest  PWA 清单
 icon-*.png            应用图标（含 maskable 版本）
 docs/                 截图
