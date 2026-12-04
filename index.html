@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF3E7">
+  <meta name="description" content="私藏点单，只属于两个人的菜单、回应与回忆。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="私藏点单">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <title>私藏点单 · 两个人的私密菜单</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="splash" class="splash" role="status" aria-label="正在打开私藏点单">
+    <div class="splash-inner">
+      <svg class="splash-mark" viewBox="0 0 120 120" aria-hidden="true">
+        <rect class="splash-card" x="30" y="18" width="60" height="84" rx="15"/>
+        <path class="splash-rule" d="M46 34h28M46 44h19"/>
+        <g transform="translate(43.8 56) scale(1.35)">
+          <path class="splash-heart" d="M20.8 5.7a5.5 5.5 0 0 0-7.8 0L12 6.8l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.5a5.5 5.5 0 0 0 0-7.8Z"/>
+        </g>
+      </svg>
+      <p class="splash-title">私藏点单</p>
+      <p class="splash-sub">两个人才看得到的菜单</p>
+      <span class="splash-bar"><i></i></span>
+    </div>
+  </div>
+
+  <div id="app" aria-live="polite">
+    <div class="boot-screen">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span></div>
+      <p class="eyebrow">PRIVATE MENU</p>
+      <h1>私藏点单</h1>
+      <p class="muted">正在整理你们的菜单</p>
+    </div>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="assertive" aria-atomic="true"></div>
+
+  <dialog id="item-dialog" class="modal">
+    <form id="item-form" class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">NEW ENTRY</p><h2>添一道心意</h2></div>
+        <button class="icon-button" type="button" data-close="item-dialog" aria-label="关闭">×</button>
+      </div>
+      <label>名称<input name="title" maxlength="40" required placeholder="比如：周五晚上的番茄牛腩"></label>
+      <div class="form-grid">
+        <label>分类
+          <select name="category">
+            <option>饭食</option><option>饮品</option><option>约会</option>
+            <option>家务</option><option>心愿</option><option>其他</option>
+          </select>
+        </label>
+        <label>预计投入<input name="duration" maxlength="20" placeholder="30 分钟 / 一个周末"></label>
+      </div>
+      <label>一句说明<textarea name="description" maxlength="200" rows="3" placeholder="口味、规则，或只有你们懂的暗号"></textarea></label>
+      <label>小红书笔记（可选）<input name="noteUrl" maxlength="600" inputmode="url" placeholder="粘贴笔记链接或整段分享文案"></label>
+      <p class="form-hint">饭食可以放做法，约会可以放参考。只在这个双人空间里显示。</p>
+      <fieldset class="icon-picker">
+        <legend>菜单图记</legend>
+        <label><input type="radio" name="icon" value="bowl" checked><span data-icon="bowl">饭食</span></label>
+        <label><input type="radio" name="icon" value="cup"><span data-icon="cup">饮品</span></label>
+        <label><input type="radio" name="icon" value="heart"><span data-icon="heart">约会</span></label>
+        <label><input type="radio" name="icon" value="home"><span data-icon="home">家务</span></label>
+        <label><input type="radio" name="icon" value="gift"><span data-icon="gift">惊喜</span></label>
+        <label><input type="radio" name="icon" value="spark"><span data-icon="spark">心愿</span></label>
+      </fieldset>
+      <button class="button primary wide" type="submit">放进菜单</button>
+    </form>
+  </dialog>
+
+  <dialog id="cart-dialog" class="modal sheet-modal">
+    <form id="order-form" class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">YOUR ORDER</p><h2>这一单，想和你一起</h2></div>
+        <button class="icon-button" type="button" data-close="cart-dialog" aria-label="关闭">×</button>
+      </div>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="form-grid">
+        <label>期待时间
+          <select name="timeSlot">
+            <option>今晚</option><option>明早</option><option>明午</option><option>明晚</option>
+            <option>今午</option><option>今早</option><option>随时</option>
+          </select>
+        </label>
+        <label>点单人<input id="order-owner" disabled></label>
+      </div>
+      <label>留句话<textarea name="note" maxlength="200" rows="3" placeholder="少一点辣、下班以后，或者任何想说的话"></textarea></label>
+      <p class="form-hint">提交后 5 分钟内可撤销；对方回应后进入制作。</p>
+      <button class="button primary wide" type="submit">递出这一单</button>
+    </form>
+  </dialog>
+
+  <dialog id="response-dialog" class="modal">
+    <form id="response-form" class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">A SMALL NOTE</p><h2 id="response-title">回应这一单</h2></div>
+        <button class="icon-button" type="button" data-close="response-dialog" aria-label="关闭">×</button>
+      </div>
+      <input type="hidden" name="orderId">
+      <input type="hidden" name="action">
+      <label id="response-note-label">留句话<textarea name="responseNote" maxlength="200" rows="4" placeholder="写下回应"></textarea></label>
+      <div id="rating-field" class="rating-field hidden">
+        <span>这一单的评分</span>
+        <div class="rating-options" role="radiogroup" aria-label="评分">
+          <label><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5" checked><span>5</span></label>
+        </div>
+      </div>
+      <button class="button primary wide" type="submit">确认</button>
+    </form>
+  </dialog>
+
+  <dialog id="note-dialog" class="modal">
+    <form id="note-form" class="modal-card">
+      <div class="modal-head">
+        <div><p class="eyebrow">A NOTE TO FOLLOW</p><h2>挂一条笔记</h2></div>
+        <button class="icon-button" type="button" data-close="note-dialog" aria-label="关闭">×</button>
+      </div>
+      <input type="hidden" name="itemId">
+      <p id="note-dialog-item" class="note-dialog-item"></p>
+      <label>小红书链接<input name="noteUrl" maxlength="600" inputmode="url" placeholder="粘贴笔记链接或整段分享文案"></label>
+      <p class="form-hint">支持 xiaohongshu.com 和 xhslink.com 链接；留空保存可移除已挂的笔记。</p>
+      <button class="button primary wide" type="submit">保存笔记链接</button>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal">
+    <div class="modal-card compact-modal">
+      <p class="eyebrow">PLEASE CONFIRM</p>
+      <h2 id="confirm-title">确认操作</h2>
+      <p id="confirm-copy" class="muted"></p>
+      <div class="modal-actions">
+        <button class="button ghost" type="button" data-close="confirm-dialog">再想想</button>
+        <button id="confirm-action" class="button danger" type="button">确认</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
